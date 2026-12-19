@@ -171,7 +171,7 @@
         ["SFB（同指異鍵）", "var(--cmp-slow)"], ["repeat（連打）", "var(--cmp-5)"], ["分類なし", OTHER]],
       nameOf: function (g) {
         const c = FingerMap.bigramBase(g);
-        return { alternation: "alternation（異手）", "roll-in": "roll（内向き）", "roll-out": "roll（外向き）", repeat: "repeat（連打）",
+        return { "alternation-lr": "alternation（異手）", "alternation-rl": "alternation（異手）", "roll-in": "roll（内向き）", "roll-out": "roll（外向き）", repeat: "repeat（連打）",
           "sfb-0": "SFB（同指異鍵）", "sfb-1": "SFB（同指異鍵）", "sfb-2": "SFB（同指異鍵）" }[c] || "分類なし";
       }
     },
@@ -475,7 +475,9 @@
       el: document.getElementById("bc-base"),
       idsOf: function (g) { return [FingerMap.bigramBase(g)]; },
       nodes: [
-        node("alternation（異手）", ["alternation"], 0, "左右の手が違う"),
+        node("alternation（異手）", ["alternation-lr", "alternation-rl"], 0, "左右の手が違う"),
+        node("左 → 右", ["alternation-lr"], 1, "左手のキーから右手のキーへ（例 fj）"),
+        node("右 → 左", ["alternation-rl"], 1, "右手のキーから左手のキーへ（例 jf）"),
         node("repeat（連打）", ["repeat"], 0, "同じキーを続けて打つ"),
         node("SFB（同指異鍵）", ["sfb-0", "sfb-1", "sfb-2"], 0, "same-finger bigram。同じ指で、別のキーを続けて打つ"),
         node("同じ行", ["sfb-0"], 1, "同じ行のキーへ横に動く（例 fg）"),

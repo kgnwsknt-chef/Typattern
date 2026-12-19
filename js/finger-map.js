@@ -50,13 +50,13 @@ const FingerMap = (function () {
     return a.finger === hi ? a : b;
   }
 
-  // bigram の分類（どれか1つ）："none" 分類しない／"alternation" 異手（左右の手が違う）／"repeat" 同じキーの連打／
+  // bigram の分類（どれか1つ）："none" 分類しない／"alternation-lr"・"alternation-rl" 異手（左右の手が違う。左手 → 右手・右手 → 左手）／"repeat" 同じキーの連打／
   // "sfb-0"・"sfb-1"・"sfb-2" SFB（行の差。2 は2行以上）／"roll-in"・"roll-out" ロール（同じ手・別の指。小指 → 人差し指の向きが内向き）
   function bigramBase(g) {
     const a = keyOf(g[0]), b = keyOf(g[1]);
     if (!a || !b) return "none";
     if (g[0] === g[1]) return "repeat";
-    if (a.hand !== b.hand) return "alternation";
+    if (a.hand !== b.hand) return a.hand === "L" ? "alternation-lr" : "alternation-rl";
     if (a.finger === b.finger) return "sfb-" + Math.min(2, Math.abs(a.row - b.row));
     return a.finger > b.finger ? "roll-in" : "roll-out";
   }
