@@ -171,7 +171,7 @@
         ["SFB（同指異鍵）", "var(--cmp-slow)"], ["repeat（連打）", "var(--cmp-5)"], ["分類なし", OTHER]],
       nameOf: function (g) {
         const c = FingerMap.bigramBase(g);
-        return { "alternation-lr": "alternation（異手）", "alternation-rl": "alternation（異手）", "roll-in": "roll（内向き）", "roll-out": "roll（外向き）", repeat: "repeat（連打）",
+        return { "alternation-lr": "alternation（異手）", "alternation-rl": "alternation（異手）", "roll-in-L": "roll（内向き）", "roll-in-R": "roll（内向き）", "roll-out-L": "roll（外向き）", "roll-out-R": "roll（外向き）", repeat: "repeat（連打）",
           "sfb-0": "SFB（同指異鍵）", "sfb-1": "SFB（同指異鍵）", "sfb-2": "SFB（同指異鍵）" }[c] || "分類なし";
       }
     },
@@ -483,9 +483,13 @@
         node("同じ行", ["sfb-0"], 1, "同じ行のキーへ横に動く（例 fg）"),
         node("1行違い", ["sfb-1"], 1, "行が1つ違う（例 ed）"),
         node("2行以上違い", ["sfb-2"], 1, "行が2つ以上違う（例 ec）"),
-        node("roll（ロール）", ["roll-in", "roll-out"], 0, "同じ手の別の指で続けて打つ"),
-        node("内向き", ["roll-in"], 1, "小指 → 人差し指の向き（例 sd）"),
-        node("外向き", ["roll-out"], 1, "人差し指 → 小指の向き（例 ds）"),
+        node("roll（ロール）", ["roll-in-L", "roll-in-R", "roll-out-L", "roll-out-R"], 0, "同じ手の別の指で続けて打つ"),
+        node("内向き", ["roll-in-L", "roll-in-R"], 1, "小指 → 人差し指の向き（例 sd・lk）"),
+        node("左手", ["roll-in-L"], 2, "左手の内向き（例 sd）"),
+        node("右手", ["roll-in-R"], 2, "右手の内向き（例 lk）"),
+        node("外向き", ["roll-out-L", "roll-out-R"], 1, "人差し指 → 小指の向き（例 ds・kl）"),
+        node("左手", ["roll-out-L"], 2, "左手の外向き（例 ds）"),
+        node("右手", ["roll-out-R"], 2, "右手の外向き（例 kl）"),
         NONE
       ]
     },
