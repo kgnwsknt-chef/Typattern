@@ -516,6 +516,7 @@
     layoutMsgEl.textContent = "";
     importMsgEl.textContent = parsed.entries.length + " 行を読み込みました" +
       (parsed.romaji ? "（うち " + parsed.romaji + " 行はローマ字からかなに直しました）" : "") +
+      (parsed.katakana ? "（うち " + parsed.katakana + " 行はカタカナをひらがなに直しました）" : "") +
       (isBuiltinName(name)
         ? "。「" + name + "」は最初から入っている配列の名前なので保存できません（保存するときは、別の名前で読み込み直してください）。"
         : "。まだ保存していません。配列図の上の「この配列を保存する」で保存します。") +

@@ -6,7 +6,7 @@ const KanaLayout = (function () {
 
   const HOLD_ROW = "shift"; // 割り当て表の entries の、長押しシフトのキーを持つ行の名前
 
-  // 割り当て表の文字列を読む。返り値 { entries: [[キーの並び, かな], …], errors: [{ line: 行番号, text: 行, reason: 理由 }, …], romaji: ローマ字から直した行の数 }
+  // 割り当て表の文字列を読む。返り値 { entries: [[キーの並び, かな], …], errors: [{ line: 行番号, text: 行, reason: 理由 }, …], romaji: ローマ字から直した行の数, katakana: カタカナから直した行の数 }
   // 1行に1つ。次の2つの形を読める。空の行と、# か // で始まる行は読み飛ばす
   //   {"j'", "ぴ"},      … 波かっこと二重引用符の形（行末のカンマはあってもなくてもよい。\" と \\ が使える）
   //   j'<区切り>ぴ        … 空白区切り。区切りはタブ・半角スペース・全角スペースで、いくつ続いてもよい（例 t<タブ><タブ>を、te うぇ）
@@ -47,6 +47,7 @@ const KanaLayout = (function () {
     const map = new Map();
     const errors = [];
     let romaji = 0;
+    let katakana = 0;
     let holdKeys = []; // 長押しシフトのキー（「shift d k」の行。docs/layouts.md の「長押しシフト」）
     readLines(text, "かな", errors, function (keys, kana, lineNo, line) {
       const i = lineNo - 1;
@@ -65,6 +66,10 @@ const KanaLayout = (function () {
         }
         kana = converted;
         romaji++;
+      } else if (Store.toHiragana(kana) !== kana) {
+        // カタカナで書いたかな（ヴぉ など）。お題の読みはひらがななので、ひらがなにそろえる
+        kana = Store.toHiragana(kana);
+        katakana++;
       }
       map.set(joinGroups(g.groups), kana);
     }, function (line) {
@@ -75,7 +80,7 @@ const KanaLayout = (function () {
     const entries = Array.from(map);
     // 長押しシフトのキーは、割り当て表の行と一緒に保存できるよう、特別な1行として持つ（create で取り出す）
     if (holdKeys.length) entries.unshift([HOLD_ROW, holdKeys.join(" ")]);
-    return { entries: entries, errors: errors, romaji: romaji };
+    return { entries: entries, errors: errors, romaji: romaji, katakana: katakana };
   }
 
   // かな配列のキーの並びを、続けて押すまとまりに分ける（+ でつないだキーは1つのまとまり＝同時押し）

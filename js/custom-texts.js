@@ -52,10 +52,7 @@ const CustomTexts = (function () {
     return c >= 0x20 && c <= 0x7e;
   }
 
-  // カタカナをひらがなに直す（ー はそのまま）
-  function toHiragana(s) {
-    return s.replace(/[ァ-ヶ]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0x60); });
-  }
+  const toHiragana = Store.toHiragana; // カタカナをひらがなに直す（ー はそのまま）
 
   // 日本語の読みのうち、ローマ字で打てない位置の文字（記号は「、」「。」「ー」だけ）
   function untypableKana(reading) {

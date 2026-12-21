@@ -219,8 +219,21 @@ const Store = (function () {
     return m ? m[1] + ".x" : layout;
   }
 
+  // カタカナをひらがなに直す（ー はそのまま）
+  function toHiragana(s) {
+    return s.replace(/[ァ-ヶ]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0x60); });
+  }
+
+  // かな配列の割り当て表のかなを、お題の読みと照らし合わせられるよう、ひらがなにそろえる（docs/layouts.md の「割り当て表の書き方」）
+  // 直すのは読んだものだけで、保存してあるものは書き換えない
+  function hiraganaLayout(layout) {
+    if (layout.type !== "eng") layout.entries = layout.entries.map(function (e) { return [e[0], toHiragana(e[1])]; });
+    return layout;
+  }
+
   function getAllLayouts() {
-    return tx("layouts", "readonly", function (t) { return t.objectStore("layouts").getAll(); });
+    return tx("layouts", "readonly", function (t) { return t.objectStore("layouts").getAll(); })
+      .then(function (all) { return all.map(hiraganaLayout); });
   }
 
   // 同じ id があれば上書きする（上書きしてよいかは呼ぶ側で確かめる）
@@ -334,8 +347,9 @@ const Store = (function () {
     const raws = new Map(data.raws.map(function (r) { return [r && r.id, r]; }));
     // layouts がないファイル（キー配列を保存する前の書き出し）も読める
     const layouts = Array.isArray(data.layouts) ? data.layouts.filter(function (l) {
-      return l && typeof l.id === "string" && Array.isArray(l.entries);
-    }) : [];
+      return l && typeof l.id === "string" && Array.isArray(l.entries) &&
+        l.entries.every(function (e) { return Array.isArray(e) && typeof e[1] === "string"; });
+    }).map(hiraganaLayout) : [];
     // texts がないファイル（お題を追加できるようになる前の書き出し）も読める
     const texts = Array.isArray(data.texts) ? data.texts.filter(function (x) {
       return x && typeof x.id === "string" && typeof x.source === "string";
@@ -413,7 +427,7 @@ const Store = (function () {
     eachRaw: eachRaw,
     compareLayoutNames: compareLayoutNames,
     versionName: versionName,
-    getAllLayouts: getAllLayouts,
+    toHiragana: toHiragana, getAllLayouts: getAllLayouts,
     saveLayout: saveLayout,
     deleteLayout: deleteLayout,
     countSessionsWithLayout: countSessionsWithLayout,
